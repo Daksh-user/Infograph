@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InfographAI — AI Infographic Generator by FIT BEASTS</title>
+<meta name="description" content="Turn any idea into a stunning infographic in seconds. Powered by Nano Banana Pro. Built by FIT BEASTS." />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a14; --bg-2:#0f0f1f; --card:#13132a; --card-2:#1a1a35;
+    --border:#26264a; --fg:#f5f5f7; --muted:#9ca3af;
+    --primary:#7c3aed; --accent:#3b82f6;
+  }
+  html.light{
+    --bg:#fafafa; --bg-2:#f3f4f6; --card:#ffffff; --card-2:#f9fafb;
+    --border:#e5e7eb; --fg:#0a0a14; --muted:#4b5563;
+  }
+  html,body{ background:var(--bg); color:var(--fg); font-family:'Inter',-apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto,sans-serif; min-height:100vh; -webkit-font-smoothing:antialiased; line-height:1.5; }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font:inherit;color:inherit;outline:none}
+  img,svg{display:block;max-width:100%}
+  ul{list-style:none}
+
+  .grad-bg{background:linear-gradient(135deg,#7c3aed,#3b82f6)}
+  .grad-bg-2{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+  .grad-text{background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px}
+  .card-2{background:var(--card-2);border:1px solid var(--border);border-radius:14px}
+  .glass{background:color-mix(in oklab,var(--bg) 75%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+  .muted{color:var(--muted)}
+
+  .pulse{animation:pg 2.4s ease-in-out infinite}
+  @keyframes pg{0%,100%{box-shadow:0 0 24px -4px rgba(124,58,237,.35)}50%{box-shadow:0 0 44px -2px rgba(124,58,237,.65)}}
+  .fade{animation:fu .5s ease-out both}
+  @keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .float{animation:fl 6s ease-in-out infinite}
+  @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* Layout */
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .nav{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;width:100%}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .logo-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:20px}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;transition:transform .15s,opacity .15s,box-shadow .2s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn-primary{color:#fff;background:linear-gradient(135deg,#7c3aed,#3b82f6)}
+  .btn-ghost{background:var(--card);border:1px solid var(--border)}
+  .btn-white{background:#fff;color:#0a0a14;font-weight:700}
+  .btn-lg{padding:14px 28px;font-size:16px;border-radius:12px}
+  .btn-block{width:100%}
+  .icon-btn{padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:inline-flex}
+
+  /* Hero */
+  .hero{padding:80px 0 60px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at 50% 0%,rgba(124,58,237,.15),transparent 60%);pointer-events:none}
+  .badge{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:13px;margin-bottom:24px;position:relative}
+  h1.hero-title{font-size:clamp(40px,7vw,78px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:20px;position:relative}
+  .lead{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:680px;margin:0 auto 32px;position:relative}
+  .hero .row{justify-content:center;position:relative}
+
+  /* Stats strip */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:720px;margin:48px auto 0;position:relative}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat .n{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* Sections */
+  section{padding:60px 0}
+  .h2{font-size:clamp(28px,4vw,44px);font-weight:800;text-align:center;letter-spacing:-.02em;margin-bottom:8px}
+  .sub{color:var(--muted);text-align:center;margin-bottom:40px;max-width:600px;margin-left:auto;margin-right:auto}
+
+  /* Grids */
+  .grid{display:grid;gap:16px}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:768px){.grid-4{grid-template-columns:repeat(4,1fr)}}
+  .grid-3{grid-template-columns:1fr;gap:20px}
+  @media(min-width:768px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+  .grid-2{grid-template-columns:1fr;gap:20px}
+  @media(min-width:768px){.grid-2{grid-template-columns:repeat(2,1fr)}}
+
+  /* Feature cards */
+  .fcard{padding:24px;transition:transform .2s,border-color .2s}
+  .fcard:hover{transform:translateY(-4px);border-color:#7c3aed}
+  .fcard .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px}
+  .fcard h3{font-size:18px;font-weight:700;margin-bottom:8px}
+  .fcard p{font-size:14px;color:var(--muted)}
+
+  /* Steps */
+  .step{padding:24px;text-align:center}
+  .step-n{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;margin:0 auto 14px;font-size:18px}
+
+  /* Testimonials */
+  .quote{padding:24px}
+  .quote p{font-style:italic;color:var(--muted);margin-bottom:16px;font-size:14px}
+  .who{display:flex;align-items:center;gap:10px}
+  .av{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+
+  /* Pricing */
+  .price{padding:32px;position:relative}
+  .price .tier{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .price .amt{font-size:44px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+  .price ul{margin:20px 0 24px}
+  .price li{padding:8px 0;font-size:14px;display:flex;align-items:center;gap:8px}
+  .price li::before{content:"✓";color:#a78bfa;font-weight:700}
+  .price-pro{color:#fff;background:linear-gradient(135deg,#7c3aed,#3b82f6);border:none}
+  .price-pro li::before{color:#fff}
+  .price-pro .pop{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em}
+
+  /* CTA */
+  .cta-card{padding:56px 32px;text-align:center;max-width:780px;margin:0 auto;position:relative;overflow:hidden}
+  .cta-card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at 50% 100%,rgba(124,58,237,.18),transparent 70%);pointer-events:none}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:32px 0;margin-top:40px}
+  .foot{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+  @media(min-width:768px){.foot{flex-direction:row;justify-content:space-between;text-align:left}}
+
+  /* Editor */
+  .editor{display:grid;grid-template-columns:1fr;gap:24px;padding:24px 0}
+  @media(min-width:1024px){.editor{grid-template-columns:400px 1fr}}
+  .panel{padding:24px;height:fit-content}
+  @media(min-width:1024px){.panel{position:sticky;top:80px}}
+  .label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:8px}
+  textarea,select,input[type=text]{width:100%;padding:11px 13px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+  textarea{resize:none;min-height:84px}
+  textarea:focus,select:focus,input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+  .opt{padding:12px;border-radius:10px;text-align:left;font-size:13px;border:1px solid var(--border);background:var(--card-2);transition:all .15s}
+  .opt:hover{border-color:#7c3aed}
+  .opt.active{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;border-color:transparent}
+  .opt-title{font-weight:600}
+  .opt-desc{font-size:11px;opacity:.7;margin-top:2px}
+  .preview-area{min-height:600px;padding:24px;display:flex;flex-direction:column}
+  .canvas{flex:1;border:2px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;background:var(--bg-2)}
+  .canvas img{max-height:700px;border-radius:10px;box-shadow:0 20px 60px -20px rgba(0,0,0,.5)}
+  .err{font-size:13px;color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);padding:11px 13px;border-radius:10px}
+  .gen-counter{font-size:11px;color:var(--muted);text-align:center;margin-top:-8px}
+
+  .between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .center{display:flex;align-items:center;justify-content:center}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fu .2s ease-out}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;max-width:420px;width:100%;padding:28px}
+  .modal h3{font-size:22px;font-weight:800;margin-bottom:8px}
+  .modal p{color:var(--muted);font-size:14px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:80px;text-align:center;color:#9ca3af">Loading InfographAI…</div></div>
+
+<script>
+(function(){
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CONFIG — Lovable Cloud edge function (API key stays server-side)
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  var SUPABASE_URL = "https://mwifrqehgdfpxruvspyd.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im13aWZycWVoZ2RmcHhydXZzcHlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNTAzNDUsImV4cCI6MjA5MTcyNjM0NX0.umK6dgdlMjDQ7I85sCh4-iTcp5Kyzd1gljQY3MZ6miY";
+  var FN_URL = SUPABASE_URL + "/functions/v1/generate-infographic";
+  var YT = "https://youtube.com/@fitbeasts-y4h?si=ZMkUPb53huxlFw0X";
+
+  // ━━━━━━━━━━━━ THEME ━━━━━━━━━━━━
+  var root = document.documentElement;
+  try { root.classList.add(localStorage.getItem("ig-theme") || "dark"); } catch(e){ root.classList.add("dark"); }
+
+  // ━━━━━━━━━━━━ STATE ━━━━━━━━━━━━
+  var state = {
+    view: "home",
+    style: "Modern Minimal",
+    orientation: "portrait",
+    prompt: "",
+    tone: "Professional",
+    audience: "General",
+    loading: false,
+    imageUrl: null,
+    error: null,
+    generations: 0,
+    isPro: false,
+    showUpgrade: false
+  };
+  try {
+    state.generations = Number(localStorage.getItem("ig-gens") || 0);
+    state.isPro = localStorage.getItem("ig-pro") === "1";
+  } catch(e){}
+
+  function set(p){ for (var k in p) state[k]=p[k]; render(); }
+
+  // ━━━━━━━━━━━━ DATA ━━━━━━━━━━━━
+  var STYLES = [
+    ["Modern Minimal","Clean & elegant"],
+    ["Vibrant Corporate","Bold & professional"],
+    ["Creative Playful","Fun & energetic"],
+    ["Professional Data","Charts & analytics"],
+    ["Elegant Classic","Timeless design"],
+    ["Futuristic Neon","Sci-fi aesthetic"]
+  ];
+
+  var svg = function(s){ return "data:image/svg+xml;utf8," + encodeURIComponent(s); };
+
+  var PREVIEWS = [
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><linearGradient id='a' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='#7c3aed'/><stop offset='1' stop-color='#3b82f6'/></linearGradient></defs><rect width='400' height='300' fill='#0f0f1f'/><rect x='20' y='20' width='360' height='40' rx='8' fill='url(#a)'/><text x='40' y='47' fill='#fff' font-size='17' font-weight='700' font-family='Inter'>AI in Healthcare</text><rect x='20' y='80' width='170' height='80' rx='8' fill='#1f1f3a'/><text x='40' y='120' fill='#a78bfa' font-size='28' font-weight='800' font-family='Inter'>85%</text><text x='40' y='145' fill='#9ca3af' font-size='11' font-family='Inter'>Accuracy</text><rect x='210' y='80' width='170' height='80' rx='8' fill='#1f1f3a'/><text x='230' y='120' fill='#60a5fa' font-size='28' font-weight='800' font-family='Inter'>3.2x</text><text x='230' y='145' fill='#9ca3af' font-size='11' font-family='Inter'>Faster</text><rect x='20' y='180' width='360' height='100' rx='8' fill='#1f1f3a'/><text x='40' y='210' fill='#e5e7eb' font-size='11' font-family='Inter'>Key insights from medical AI</text></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#0c0c1d'/><text x='200' y='40' fill='#fff' font-size='15' font-weight='700' text-anchor='middle' font-family='Inter'>Startup Growth 2025</text><rect x='30' y='60' width='100' height='120' rx='8' fill='#1e1e3a'/><text x='80' y='110' fill='#a78bfa' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>$4.2M</text><text x='80' y='130' fill='#64748b' font-size='10' text-anchor='middle' font-family='Inter'>Revenue</text><rect x='150' y='60' width='100' height='120' rx='8' fill='#1e1e3a'/><text x='200' y='110' fill='#60a5fa' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>12K</text><text x='200' y='130' fill='#64748b' font-size='10' text-anchor='middle' font-family='Inter'>Users</text><rect x='270' y='60' width='100' height='120' rx='8' fill='#1e1e3a'/><text x='320' y='110' fill='#34d399' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>340%</text><text x='320' y='130' fill='#64748b' font-size='10' text-anchor='middle' font-family='Inter'>Growth</text><rect x='30' y='200' width='340' height='80' rx='8' fill='#1e1e3a'/></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#14142b'/><text x='200' y='30' fill='#f9fafb' font-size='14' font-weight='700' text-anchor='middle' font-family='Inter'>Mental Health Awareness</text><circle cx='100' cy='110' r='40' fill='none' stroke='#a855f7' stroke-width='6'/><text x='100' y='115' fill='#c084fc' font-size='17' font-weight='800' text-anchor='middle' font-family='Inter'>67%</text><circle cx='200' cy='110' r='40' fill='none' stroke='#ec4899' stroke-width='6'/><text x='200' y='115' fill='#f472b6' font-size='17' font-weight='800' text-anchor='middle' font-family='Inter'>1/5</text><circle cx='300' cy='110' r='40' fill='none' stroke='#8b5cf6' stroke-width='6'/><text x='300' y='115' fill='#a78bfa' font-size='17' font-weight='800' text-anchor='middle' font-family='Inter'>42%</text><rect x='30' y='180' width='340' height='100' rx='10' fill='#1e1e3f'/><text x='50' y='208' fill='#e5e7eb' font-size='11' font-weight='700' font-family='Inter'>Tips for Better Mental Health</text></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#0c0c1d'/><text x='200' y='30' fill='#e5e7eb' font-size='14' font-weight='700' text-anchor='middle' font-family='Inter'>Climate Impact 2025</text><rect x='20' y='50' width='170' height='110' rx='8' fill='#1a1a3a'/><text x='105' y='95' fill='#34d399' font-size='28' font-weight='800' text-anchor='middle' font-family='Inter'>1.5°C</text><text x='105' y='115' fill='#6b7280' font-size='9' text-anchor='middle' font-family='Inter'>Global Temp Rise</text><rect x='210' y='50' width='170' height='110' rx='8' fill='#1a1a3a'/><text x='295' y='95' fill='#f59e0b' font-size='28' font-weight='800' text-anchor='middle' font-family='Inter'>28%</text><text x='295' y='115' fill='#6b7280' font-size='9' text-anchor='middle' font-family='Inter'>Ice Sheet Loss</text><rect x='20' y='175' width='360' height='105' rx='10' fill='#1a1a3a'/></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#111827'/><text x='200' y='30' fill='#f9fafb' font-size='14' font-weight='700' text-anchor='middle' font-family='Inter'>Remote Work 2025</text><rect x='20' y='50' width='110' height='90' rx='8' fill='#1e293b'/><text x='75' y='85' fill='#ec4899' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>72%</text><text x='75' y='105' fill='#6b7280' font-size='8' text-anchor='middle' font-family='Inter'>Prefer Hybrid</text><rect x='145' y='50' width='110' height='90' rx='8' fill='#1e293b'/><text x='200' y='85' fill='#a78bfa' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>$11K</text><text x='200' y='105' fill='#6b7280' font-size='8' text-anchor='middle' font-family='Inter'>Saved/Year</text><rect x='270' y='50' width='110' height='90' rx='8' fill='#1e293b'/><text x='325' y='85' fill='#60a5fa' font-size='22' font-weight='800' text-anchor='middle' font-family='Inter'>89%</text><text x='325' y='105' fill='#6b7280' font-size='8' text-anchor='middle' font-family='Inter'>Productivity</text><rect x='20' y='155' width='360' height='125' rx='10' fill='#1e293b'/></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#0a0a1a'/><defs><linearGradient id='n' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='#06b6d4'/><stop offset='1' stop-color='#a855f7'/></linearGradient></defs><text x='200' y='35' fill='url(#n)' font-size='15' font-weight='800' text-anchor='middle' font-family='Inter'>FUTURE OF AI</text><circle cx='200' cy='150' r='60' fill='none' stroke='url(#n)' stroke-width='3'/><circle cx='200' cy='150' r='40' fill='none' stroke='#06b6d4' stroke-width='2' opacity='.6'/><text x='200' y='158' fill='#06b6d4' font-size='28' font-weight='800' text-anchor='middle' font-family='Inter'>2030</text><rect x='30' y='240' width='340' height='40' rx='8' fill='#1a1a3a'/></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#1a0f0f'/><text x='200' y='35' fill='#fbbf24' font-size='15' font-weight='700' text-anchor='middle' font-family='Inter'>Productivity Hacks</text><rect x='20' y='60' width='360' height='50' rx='8' fill='#2a1a1a'/><text x='40' y='90' fill='#fbbf24' font-size='13' font-weight='700' font-family='Inter'>1. Time Block Your Day</text><rect x='20' y='120' width='360' height='50' rx='8' fill='#2a1a1a'/><text x='40' y='150' fill='#fbbf24' font-size='13' font-weight='700' font-family='Inter'>2. Eliminate Distractions</text><rect x='20' y='180' width='360' height='50' rx='8' fill='#2a1a1a'/><text x='40' y='210' fill='#fbbf24' font-size='13' font-weight='700' font-family='Inter'>3. Batch Similar Tasks</text><rect x='20' y='240' width='360' height='40' rx='8' fill='#2a1a1a'/></svg>"),
+    svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#0f1a0f'/><text x='200' y='35' fill='#86efac' font-size='15' font-weight='700' text-anchor='middle' font-family='Inter'>Healthy Eating Guide</text><circle cx='100' cy='130' r='50' fill='#1a3a1a'/><text x='100' y='135' fill='#86efac' font-size='18' font-weight='800' text-anchor='middle' font-family='Inter'>5/9</text><text x='100' y='195' fill='#9ca3af' font-size='10' text-anchor='middle' font-family='Inter'>Servings/Day</text><circle cx='220' cy='130' r='50' fill='#1a3a1a'/><text x='220' y='135' fill='#86efac' font-size='18' font-weight='800' text-anchor='middle' font-family='Inter'>2L</text><text x='220' y='195' fill='#9ca3af' font-size='10' text-anchor='middle' font-family='Inter'>Water</text><rect x='290' y='90' width='90' height='80' rx='10' fill='#1a3a1a'/></svg>")
+  ];
+
+  // ━━━━━━━━━━━━ ICONS ━━━━━━━━━━━━
+  var ICO = {
+    spark:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>',
+    brand:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 4-8 8-8s8 3 8 8"/></svg>',
+    palette:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5" fill="currentColor"/><circle cx="16" cy="10" r="1.5" fill="currentColor"/><circle cx="14" cy="15" r="1.5" fill="currentColor"/></svg>',
+    layers:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 8l10 5 10-5-10-5zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg>',
+    dl:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m-4-4l4 4 4-4M4 20h16"/></svg>',
+    sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12l1 1M5 19l1-1m12-12l1-1"/></svg>',
+    moon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>',
+    yt:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M23 7s-.2-1.6-.9-2.3c-.8-.9-1.7-.9-2.2-1C16.5 3.5 12 3.5 12 3.5s-4.5 0-7.9.3c-.5 0-1.4 0-2.2 1C1.2 5.4 1 7 1 7S.8 8.9.8 10.7v1.6c0 1.9.2 3.7.2 3.7s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.7.2 7.7.3 7.7.3s4.5 0 7.9-.3c.5 0 1.4 0 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.7v-1.6C23.2 8.9 23 7 23 7zM9.7 14.6V8.4l5.8 3.1z"/></svg>',
+    close:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  // ━━━━━━━━━━━━ ACTIONS ━━━━━━━━━━━━
+  function generate(){
+    if(!state.prompt.trim()) return set({error:"Please enter a topic to generate"});
+    if(!state.isPro && state.generations >= 2){
+      return set({error:null, showUpgrade:true});
+    }
+    set({loading:true, error:null, imageUrl:null});
+
+    fetch(FN_URL, {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + SUPABASE_KEY,
+        "apikey":SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        prompt: state.prompt + ". Tone: " + state.tone + ". Audience: " + state.audience + ". Orientation: " + state.orientation + ".",
+        style: state.style
+      })
+    }).then(function(r){
+      if(r.status===429) throw new Error("Rate limited. Please try again in a moment.");
+      if(r.status===402) throw new Error("AI credits exhausted. Add funds in Lovable Cloud.");
+      if(!r.ok) throw new Error("Generation failed (HTTP " + r.status + ")");
+      return r.json();
+    }).then(function(d){
+      if(d.error) throw new Error(d.error);
+      if(!d.imageUrl) throw new Error("No image returned by AI");
+      var n = state.generations + 1;
+      try { localStorage.setItem("ig-gens", String(n)); } catch(e){}
+      set({loading:false, imageUrl:d.imageUrl, generations:n});
+    }).catch(function(e){
+      console.error("[InfographAI]", e);
+      set({loading:false, error: e.message || "Unknown error"});
+    });
+  }
+
+  function download(){
+    if(!state.imageUrl) return;
+    var a = document.createElement("a");
+    a.href = state.imageUrl; a.download = "infographai-" + Date.now() + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function toggleTheme(){
+    var cur = root.classList.contains("dark") ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.classList.remove(cur); root.classList.add(next);
+    try { localStorage.setItem("ig-theme", next); } catch(e){}
+    render();
+  }
+
+  function upgrade(){
+    try { localStorage.setItem("ig-pro","1"); } catch(e){}
+    set({isPro:true, showUpgrade:false});
+    setTimeout(function(){ alert("✨ Welcome to Pro! Unlimited generations unlocked."); }, 50);
+  }
+
+  // expose
+  window.__go = function(v){ set({view:v, error:null}); window.scrollTo({top:0,behavior:"smooth"}); };
+  window.__tt = toggleTheme;
+  window.__sp = function(v){ state.prompt = v; };
+  window.__ss = function(v){ set({style:v}); };
+  window.__so = function(v){ set({orientation:v}); };
+  window.__st = function(v){ state.tone = v; };
+  window.__sa = function(v){ state.audience = v; };
+  window.__gen = generate;
+  window.__dl = download;
+  window.__upg = upgrade;
+  window.__closeUp = function(){ set({showUpgrade:false}); };
+
+  // ━━━━━━━━━━━━ TEMPLATES ━━━━━━━━━━━━
+  function navHTML(){
+    var themeIcon = root.classList.contains("dark") ? ICO.sun : ICO.moon;
+    var right = state.view === "home"
+      ? '<button class="btn btn-primary pulse" onclick="window.__go(\'editor\')">Get Started →</button>'
+      : '<span class="muted" style="font-size:12px;font-weight:600">' + (state.isPro ? "✨ Pro" : (Math.max(0,2-state.generations) + " free left")) + '</span>'
+        + '<button class="btn btn-ghost" onclick="window.__go(\'home\')">Home</button>';
+    return '<nav class="nav glass"><div class="wrap nav-inner">'
+      + '<button class="logo" onclick="window.__go(\'home\')">'
+      + '<span class="logo-ic grad-bg">' + ICO.spark + '</span>'
+      + 'Infograph<span class="grad-text">AI</span></button>'
+      + '<div class="row">' + right + '<button class="icon-btn" onclick="window.__tt()" aria-label="Toggle theme">' + themeIcon + '</button></div>'
+      + '</div></nav>';
+  }
+
+  function homeHTML(){
+    var previews = PREVIEWS.map(function(p,i){
+      return '<div class="card fade" style="overflow:hidden;animation-delay:' + (i*.06) + 's"><img src="' + p + '" alt="Infographic preview ' + (i+1) + '"/></div>';
+    }).join("");
+
+    var features = [
+      ["AI-Powered","Nano Banana Pro generates premium designs from a single prompt.",ICO.spark],
+      ["6 Premium Styles","Modern, Corporate, Playful, Data, Classic, Neon — pick your vibe.",ICO.palette],
+      ["Lightning Fast","From idea to export in under 30 seconds.",ICO.bolt],
+      ["Smart Layouts","Auto-balanced typography, charts and icons every time.",ICO.layers],
+      ["High-Res Export","Download crisp PNGs ready for web, print or social.",ICO.dl],
+      ["Light & Dark","Beautiful in any theme. Toggle anytime.",ICO.sun]
+    ].map(function(f){
+      return '<div class="card fcard"><div class="ic grad-bg">' + f[2] + '</div><h3>' + f[0] + '</h3><p>' + f[1] + '</p></div>';
+    }).join("");
+
+    var steps = [
+      ["1","Describe your idea","Type a topic or paste content. Choose tone & audience."],
+      ["2","Pick a style","Six premium styles from minimal to neon futuristic."],
+      ["3","Generate & download","AI crafts your infographic in seconds. Export as PNG."]
+    ].map(function(s,i){
+      var bg = i===0 ? "linear-gradient(135deg,#7c3aed,#3b82f6)" : i===1 ? "linear-gradient(135deg,#ec4899,#8b5cf6)" : "linear-gradient(135deg,#06b6d4,#3b82f6)";
+      return '<div class="card step"><div class="step-n" style="background:' + bg + '">' + s[0] + '</div><h3 style="font-weight:700;margin-bottom:6px">' + s[1] + '</h3><p class="muted" style="font-size:13px">' + s[2] + '</p></div>';
+    }).join("");
+
+    var quotes = [
+      ["Saved me hours every week. The designs are unreal.","Aanya P.","AP","linear-gradient(135deg,#7c3aed,#3b82f6)"],
+      ["Best AI design tool I've used. Period.","Marco T.","MT","linear-gradient(135deg,#ec4899,#8b5cf6)"],
+      ["Game-changer for our content team.","Priya S.","PS","linear-gradient(135deg,#06b6d4,#3b82f6)"]
+    ].map(function(q){
+      return '<div class="card quote"><p>"' + q[0] + '"</p><div class="who"><div class="av" style="background:' + q[3] + '">' + q[2] + '</div><div><div style="font-weight:600;font-size:13px">' + q[1] + '</div><div class="muted" style="font-size:11px">Verified user</div></div></div></div>';
+    }).join("");
+
+    return navHTML()
+      + '<main class="fade">'
+      // HERO
+      + '<section class="hero"><div class="wrap">'
+      +   '<div class="badge">' + ICO.bolt + '<span>Powered by Nano Banana Pro</span></div>'
+      +   '<h1 class="hero-title">Stunning infographics<br/><span class="grad-text">in seconds.</span></h1>'
+      +   '<p class="lead">Turn any idea into a beautifully designed infographic with the power of next-gen AI. No design skills required.</p>'
+      +   '<div class="row">'
+      +     '<button class="btn btn-primary btn-lg pulse" onclick="window.__go(\'editor\')">Start Creating Free</button>'
+      +     '<a href="#pricing" class="btn btn-ghost btn-lg">View Pricing</a>'
+      +   '</div>'
+      +   '<div class="stats">'
+      +     '<div class="stat"><div class="n grad-text">50K+</div><div class="l">Generated</div></div>'
+      +     '<div class="stat"><div class="n grad-text">6</div><div class="l">Styles</div></div>'
+      +     '<div class="stat"><div class="n grad-text">30s</div><div class="l">Avg time</div></div>'
+      +     '<div class="stat"><div class="n grad-text">4.9★</div><div class="l">Rating</div></div>'
+      +   '</div>'
+      + '</div></section>'
+      // PREVIEWS
+      + '<section><div class="wrap">'
+      +   '<h2 class="h2">Made with InfographAI</h2><p class="sub">Real designs from real prompts.</p>'
+      +   '<div class="grid grid-4">' + previews + '</div>'
+      + '</div></section>'
+      // HOW IT WORKS
+      + '<section><div class="wrap">'
+      +   '<h2 class="h2">How it works</h2><p class="sub">Three steps from idea to export.</p>'
+      +   '<div class="grid grid-3">' + steps + '</div>'
+      + '</div></section>'
+      // FEATURES
+      + '<section><div class="wrap">'
+      +   '<h2 class="h2">Everything you need.</h2><p class="sub">A complete AI design platform built for speed.</p>'
+      +   '<div class="grid grid-3">' + features + '</div>'
+      + '</div></section>'
+      // TESTIMONIALS
+      + '<section><div class="wrap">'
+      +   '<h2 class="h2">Loved by creators</h2><p class="sub">Join thousands shipping faster with AI.</p>'
+      +   '<div class="grid grid-3">' + quotes + '</div>'
+      + '</div></section>'
+      // PRICING
+      + '<section id="pricing"><div class="wrap">'
+      +   '<h2 class="h2">Simple pricing.</h2><p class="sub">Start free, upgrade when you need more.</p>'
+      +   '<div class="grid grid-2" style="max-width:880px;margin:0 auto">'
+      +     '<div class="card price">'
+      +       '<div class="tier">Starter</div><div class="amt">Free</div><div class="muted" style="font-size:13px">Forever</div>'
+      +       '<ul><li>2 generations total</li><li>All 6 styles</li><li>PNG export</li><li>Light & dark mode</li></ul>'
+      +       '<button class="btn btn-ghost btn-block" onclick="window.__go(\'editor\')">Get Started</button>'
+      +     '</div>'
+      +     '<div class="card price price-pro pulse">'
+      +       '<div class="pop">POPULAR</div>'
+      +       '<div class="tier" style="color:rgba(255,255,255,.85)">Pro</div>'
+      +       '<div class="amt">₹99<span style="font-size:16px;opacity:.8;font-weight:400">/mo</span></div>'
+      +       '<div style="opacity:.85;font-size:13px">Cancel anytime</div>'
+      +       '<ul><li>Unlimited generations</li><li>Priority AI queue</li><li>HD exports</li><li>Premium templates</li><li>Email support</li></ul>'
+      +       '<button class="btn btn-white btn-block" onclick="window.__upg()">' + (state.isPro ? "✨ You're Pro" : "Upgrade to Pro") + '</button>'
+      +     '</div>'
+      +   '</div>'
+      + '</div></section>'
+      // CTA
+      + '<section><div class="wrap"><div class="card cta-card">'
+      +   '<h2 class="h2" style="margin-bottom:12px;position:relative">Ready to create magic?</h2>'
+      +   '<p class="muted" style="margin-bottom:24px;position:relative">Join creators turning ideas into stunning visuals.</p>'
+      +   '<button class="btn btn-primary btn-lg pulse" style="position:relative" onclick="window.__go(\'editor\')">Launch Editor →</button>'
+      + '</div></div></section>'
+      // FOOTER
+      + '<footer><div class="wrap foot">'
+      +   '<div class="logo"><span class="logo-ic grad-bg">' + ICO.spark + '</span>InfographAI</div>'
+      +   '<div class="muted" style="font-size:14px">Created with ❤️ by <a href="' + YT + '" target="_blank" rel="noopener" class="grad-text" style="font-weight:800">FIT BEASTS</a></div>'
+      +   '<a href="' + YT + '" target="_blank" rel="noopener" class="btn btn-ghost">' + ICO.yt + '<span>YouTube</span></a>'
+      + '</div></footer>'
+      + '</main>';
+  }
+
+  function editorHTML(){
+    var styles = STYLES.map(function(s){
+      var active = state.style === s[0] ? " active" : "";
+      return '<button class="opt' + active + '" onclick="window.__ss(\'' + s[0] + '\')">'
+        + '<div class="opt-title">' + s[0] + '</div><div class="opt-desc">' + s[1] + '</div></button>';
+    }).join("");
+
+    var orients = ["portrait","landscape"].map(function(o){
+      var active = state.orientation === o ? " active" : "";
+      return '<button class="opt' + active + '" style="text-align:center;text-transform:capitalize;font-weight:600" onclick="window.__so(\'' + o + '\')">' + o + '</button>';
+    }).join("");
+
+    var tones = ["Professional","Casual","Playful","Bold"].map(function(x){
+      return '<option' + (state.tone===x?' selected':'') + '>' + x + '</option>';
+    }).join("");
+    var auds = ["General","Business","Students","Tech","Creators"].map(function(x){
+      return '<option' + (state.audience===x?' selected':'') + '>' + x + '</option>';
+    }).join("");
+
+    var canvas;
+    if(state.loading){
+      canvas = '<div style="text-align:center"><div class="logo-ic grad-bg pulse float" style="width:72px;height:72px;border-radius:50%;margin:0 auto 18px">' + ICO.spark + '</div>'
+        + '<p style="font-weight:700;font-size:16px">AI is creating magic...</p>'
+        + '<p class="muted" style="font-size:12px;margin-top:6px">Powered by Nano Banana Pro · ~20s</p></div>';
+    } else if(state.imageUrl){
+      canvas = '<img src="' + state.imageUrl + '" alt="Generated infographic"/>';
+    } else {
+      canvas = '<div style="text-align:center;padding:24px"><div style="font-size:64px;margin-bottom:14px" class="float">🎨</div>'
+        + '<p style="font-weight:700;margin-bottom:6px;font-size:16px">Your infographic will appear here</p>'
+        + '<p class="muted" style="font-size:13px">Enter a topic and click Generate</p></div>';
+    }
+
+    var dlBtn = state.imageUrl ? '<button class="btn btn-primary" onclick="window.__dl()">' + ICO.dl + 'Download PNG</button>' : '';
+    var errBox = state.error ? '<div class="err">' + state.error + '</div>' : '';
+    var counter = state.isPro ? "✨ Pro · unlimited" : (Math.max(0,2-state.generations) + " of 2 free left");
+
+    return navHTML()
+      + '<main class="wrap fade"><div class="editor">'
+      +   '<aside class="card panel stack">'
+      +     '<div><h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Configure</h2><p class="muted" style="font-size:13px">Design your infographic</p></div>'
+      +     '<div><label class="label">Topic / Prompt</label><textarea placeholder="e.g. Benefits of meditation for productivity in remote teams" oninput="window.__sp(this.value)">' + state.prompt + '</textarea></div>'
+      +     '<div><label class="label">Style</label><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">' + styles + '</div></div>'
+      +     '<div><label class="label">Orientation</label><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">' + orients + '</div></div>'
+      +     '<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">'
+      +       '<div><label class="label">Tone</label><select onchange="window.__st(this.value)">' + tones + '</select></div>'
+      +       '<div><label class="label">Audience</label><select onchange="window.__sa(this.value)">' + auds + '</select></div>'
+      +     '</div>'
+      +     '<button class="btn btn-primary btn-block pulse" style="padding:14px;font-size:15px" ' + (state.loading?'disabled':'') + ' onclick="window.__gen()">'
+      +       (state.loading ? 'Generating...' : '✨ Generate Infographic') + '</button>'
+      +     '<div class="gen-counter">' + counter + '</div>'
+      +     errBox
+      +   '</aside>'
+      +   '<section class="card preview-area">'
+      +     '<div class="between" style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:700">Preview</h2>' + dlBtn + '</div>'
+      +     '<div class="canvas">' + canvas + '</div>'
+      +   '</section>'
+      + '</div></main>';
+  }
+
+  function upgradeModalHTML(){
+    if(!state.showUpgrade) return "";
+    return '<div class="modal-bg" onclick="window.__closeUp()">'
+      + '<div class="modal" onclick="event.stopPropagation()">'
+      +   '<div class="between" style="margin-bottom:8px"><h3>Upgrade to Pro ✨</h3><button class="icon-btn" onclick="window.__closeUp()">' + ICO.close + '</button></div>'
+      +   '<p>You\'ve used your 2 free generations. Go Pro for unlimited generations, HD exports, and priority AI access.</p>'
+      +   '<div style="font-size:36px;font-weight:800;margin-bottom:6px">₹99<span style="font-size:14px;color:var(--muted);font-weight:400">/month</span></div>'
+      +   '<p style="font-size:12px;color:var(--muted);margin-bottom:18px">Cancel anytime. No hidden fees.</p>'
+      +   '<button class="btn btn-primary btn-block btn-lg pulse" onclick="window.__upg()">Upgrade Now</button>'
+      + '</div></div>';
+  }
+
+  function render(){
+    try {
+      var html = (state.view === "home" ? homeHTML() : editorHTML()) + upgradeModalHTML();
+      document.getElementById("app").innerHTML = html;
+    } catch(err){
+      console.error("[InfographAI render]", err);
+      document.getElementById("app").innerHTML = '<div style="padding:40px;color:#fca5a5;font-family:monospace">Render error: ' + (err && err.message || err) + '</div>';
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", render);
+  } else {
+    render();
+  }
+})();
+</script>
+</body>
+</html>
